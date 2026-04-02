@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OPG ZDRAVO | Poslovni Sustav</title>
+    <link href="https://googleapis.com" rel="stylesheet">
+    <script src="https://cloudflare.com"></script>
+    <style>
+        :root {
+            --bg: #02040a; --card: #0d1117; --glass: rgba(255, 255, 255, 0.03);
+            --accent: #6366f1; --order: #10b981; --text: #f8fafc; --text-dim: #94a3b8; --border: rgba(255, 255, 255, 0.1);
+            --high: #ff4757; --row-height: 150px;
+        }
+
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 0; min-height: 100vh; background-image: radial-gradient(circle at 50% -20%, #1e1b4b 0%, var(--bg) 85%); }
+        .container { max-width: 1850px; margin: 0 auto; padding: 20px; }
+
+        /* NASLOVNA STRANA */
+        #homePage { text-align: center; padding: 100px 20px; display: block; animation: fadeIn 0.8s ease; }
+        .hero-title { font-size: 5rem; font-weight: 800; margin: 0; background: linear-gradient(to right, #10b981, #6366f1); -webkit-background-clip: text; -webkit-text-fill-color: transparent; letter-spacing: -2px; }
+        .hero-subtitle { font-size: 1.2rem; color: var(--text-dim); margin-top: 10px; letter-spacing: 4px; text-transform: uppercase; }
+
+        .dashboard-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px; max-width: 1200px; margin: 60px auto; }
+        .dash-card { background: var(--card); border: 1px solid var(--border); padding: 40px; border-radius: 30px; cursor: pointer; transition: 0.4s; text-align: center; }
+        .dash-card:hover { transform: translateY(-10px); border-color: var(--accent); box-shadow: 0 20px 40px rgba(0,0,0,0.5); }
+        .dash-card h2 { font-size: 1.8rem; margin: 15px 0 10px; }
+        .dash-card p { color: var(--text-dim); font-size: 0.9rem; }
+        .icon-circle { width: 70px; height: 70px; background: var(--glass); border-radius: 20px; margin: 0 auto; display: flex; align-items: center; justify-content: center; font-size: 2rem; border: 1px solid var(--border); }
+
+        /* Navigacija (Skrivena na početnoj) */
+        .nav { display: none; justify-content: space-between; align-items: center; margin-bottom: 30px; padding: 12px 25px; background: rgba(13, 17, 23, 0.85); border-radius: 24px; border: 1px solid var(--border); backdrop-filter: blur(25px); position: sticky; top: 20px; z-index: 1000; }
+        .tab-btn { background: transparent; border: none; color: var(--text-dim); padding: 12px 24px; cursor: pointer; font-weight: 700; border-radius: 14px; transition: 0.3s; }
+        .tab-btn.active { color: white; background: var(--accent); }
+        .home-icon { cursor: pointer; font-size: 1.2rem; background: var(--glass); padding: 10px 20px; border-radius: 12px; border: 1px solid var(--border); font-weight: 800; }
+
+        /* Mreža Rasporeda */
+        .calendar-grid { display: grid; grid-template-columns: 220px repeat(7, 1fr); gap: 12px; padding: 15px; border-radius: 28px; border: 1px solid var(--border); overflow-x: auto; }
+        .column { display: flex; flex-direction: column; gap: 12px; }
+        .day-header { height: 80px; display: flex; flex-direction: column; justify-content: center; text-align: center; background: var(--glass); border-radius: 18px; border: 1px solid var(--border); }
+        .box { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 15px; height: var(--row-height); box-sizing: border-box; display: flex; flex-direction: column; }
+        textarea { width: 100%; background: transparent; border: none; color: white; resize: none; font-size: 1.05rem; outline: none; flex-grow: 1; line-height: 1.6; font-family: inherit; }
+        .staff-label-box { height: var(--row-height); display: flex; flex-direction: column; justify-content: center; padding: 0 20px; background: var(--glass); border-radius: 20px; border-left: 5px solid var(--accent); }
+
+        .page { display: none; }
+        .active-page { display: block; animation: fadeIn 0.4s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .btn-main { background: var(--accent); color: white; border: none; padding: 12px 25px; border-radius: 14px; font-weight: 700; cursor: pointer; }
+        .save-btn { position: fixed; bottom: 40px; right: 40px; padding: 20px 50px; border-radius: 100px; font-size: 1.2rem; box-shadow: 0 20px 50px rgba(0,0,0,0.5); z-index: 2000; font-weight: 800; background: var(--accent); color: white; border: none; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- POČETNA STRANA -->
+    <div id="homePage">
+        <h1 class="hero-title">OPG ZDRAVO</h1>
+        <p class="hero-subtitle">Digitalni Poslovni Sustav</p>
+
+        <div class="dashboard-grid">
+            <div class="dash-card" onclick="openPage('weekPage')">
+                <div class="icon-circle">📅</div>
+                <h2>Raspored</h2>
+                <p>Tjedni zadaci radnika i dnevne narudžbe kupaca.</p>
+            </div>
+            <div class="dash-card" onclick="openPage('futurePage')">
+                <div class="icon-circle">⏳</div>
+                <h2>Planer</h2>
+                <p>Dugoročni projekti, ideje i checkliste.</p>
+            </div>
+            <div class="dash-card" onclick="openPage('financePage')">
+                <div class="icon-circle">💰</div>
+                <h2>Financije</h2>
+                <p>Obračun sati, satnica i PDF izvještaji.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- NAVIGACIJA (Prikazuje se unutar sustava) -->
+    <nav class="nav" id="mainNav">
+        <div style="display:flex; gap:10px; align-items:center;">
+            <div class="home-icon" onclick="showHome()">🏠 HOME</div>
+            <button class="tab-btn" id="btn-week" onclick="openPage('weekPage')">RASPORED</button>
+            <button class="tab-btn" id="btn-future" onclick="openPage('futurePage')">PLANER</button>
+            <button class="tab-btn" id="btn-finance" onclick="openPage('financePage')">FINANCIJE</button>
+        </div>
+        <div id="weekControls" style="display:none; gap:15px; align-items:center;">
+            <button class="tab-btn" style="background:var(--glass)" onclick="changeWeek(-1)">◀</button>
+            <span id="dateRangeDisplay" style="font-weight: 800;"></span>
+            <button class="tab-btn" style="background:var(--glass)" onclick="changeWeek(1)">▶</button>
+        </div>
+    </nav>
+
+    <!-- STRANICE SUSTAVA -->
+    <div id="weekPage" class="page">
+        <div style="background:var(--glass); padding:20px; border-radius:24px; border:1px solid var(--border); margin-bottom:30px; display:flex; gap:15px; align-items:center;">
+            <input type="text" id="staffInput" placeholder="Ime radnika..." style="background:#161b22; color:white; border:1px solid var(--border); padding:12px; border-radius:12px; width:280px; outline:none;">
+            <button class="btn-main" onclick="addStaff()">+ DODAJ</button>
+        </div>
+        <div class="calendar-grid" id="mainGrid"></div>
+    </div>
+
+    <div id="futurePage" class="page">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:30px;">
+            <h1>⏳ Planer Projekata</h1>
+            <button class="btn-main" onclick="addFutureProject()">+ NOVI PROJEKT</button>
+        </div>
+        <div class="future-grid" id="futureGrid" style="display:grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap:25px;"></div>
+    </div>
+
+    <div id="financePage" class="page">
+        <div id="financeReport" style="background:var(--card); padding:40px; border-radius:30px; border:1px solid var(--border);">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:30px;">
+                <h2>💰 Tjedni Obračun Sati</h2>
+                <button class="btn-main" style="background:#10b981" onclick="exportPDF()">📥 PDF IZVJEŠTAJ</button>
+            </div>
+            <div id="financeContent"></div>
+        </div>
+    </div>
+</div>
+
+<button class="save-btn" id="globalSaveBtn" onclick="saveData()" style="display:none;">💾 SPREMI SVE</button>
+
+<script>
+    let startDate = new Date();
+    startDate.setDate(startDate.getDate() - (startDate.getDay() === 0 ? 6 : startDate.getDay() - 1));
+    let staff = JSON.parse(localStorage.getItem('team_staff')) || ["Marko M.", "Ana A."];
+    let futureProjects = JSON.parse(localStorage.getItem('future_projects')) || [];
+
+    function showHome() {
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active-page'));
+        document.getElementById('homePage').style.display = 'block';
+        document.getElementById('mainNav').style.display = 'none';
+        document.getElementById('globalSaveBtn').style.display = 'none';
+    }
+
+    function openPage(id) {
+        document.getElementById('homePage').style.display = 'none';
+        document.getElementById('mainNav').style.display = 'flex';
+        document.getElementById('globalSaveBtn').style.display = 'block';
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active-page'));
+        document.getElementById(id).classList.add('active-page');
+
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        if(id === 'weekPage') { document.getElementById('weekControls').style.display = 'flex'; document.getElementById('btn-week').classList.add('active'); render(); }
+        else { document.getElementById('weekControls').style.display = 'none'; }
+        
+        if(id === 'futurePage') { document.getElementById('btn-future').classList.add('active'); renderFuture(); }
+        if(id === 'financePage') { document.getElementById('btn-finance').classList.add('active'); renderFinance(); }
+    }
+
+    function changeWeek(dir) { startDate.setDate(startDate.getDate() + (dir*7)); render(); if(document.getElementById('financePage').classList.contains('active-page')) renderFinance(); }
+
+    function render() {
+        const grid = document.getElementById('mainGrid'); grid.innerHTML = '';
+        const endDate = new Date(startDate); endDate.setDate(startDate.getDate() + 6);
+        document.getElementById('dateRangeDisplay').innerText = `${startDate.toLocaleDateString()} - ${endDate.toLocaleDateString()}`;
+
+        let sidebar = `<div class="column"><div class="day-header" style="visibility:hidden"></div><div class="staff-label-box" style="border-color:#10b981; color:#10b981;"><strong>NARUDŽBE</strong></div>`;
+        staff.forEach((s, idx) => { sidebar += `<div class="staff-label-box"><strong>${s}</strong><span onclick="removeStaff(${idx})" style="color:var(--high); font-size:0.6rem; cursor:pointer; margin-top:5px;">UKLONI</span></div>`; });
+        grid.innerHTML += sidebar + `</div>`;
+
+        for(let i=0; i<7; i++) {
+            let cur = new Date(startDate); cur.setDate(startDate.getDate() + i);
+            let dK = cur.toISOString().split('T');
+            let dayHtml = `<div class="column"><div class="day-header"><h3>${cur.toLocaleDateString('hr-HR',{weekday:'short'}).toUpperCase()}</h3><span>${cur.getDate()}.</span></div>`;
+            dayHtml += `<div class="box" style="border-bottom: 2px solid #10b981;"><textarea id="o-${dK}">${localStorage.getItem('o-'+dK)||''}</textarea></div>`;
+            staff.forEach(s => { dayHtml += `<div class="box"><textarea id="t-${s}-${dK}">${localStorage.getItem(`t-${s}-${dK}`)||''}</textarea></div>`; });
+            grid.innerHTML += dayHtml + `</div>`;
+        }
+    }
+
+    function renderFinance() {
+        const cont = document.getElementById('financeContent');
+        const weekKey = startDate.toISOString().split('T');
+        let html = `<table style="width:100%; border-collapse:collapse;"><thead><tr style="color:var(--accent); text-align:left;"><th style="padding:15px; border-bottom:2px solid var(--border);">Radnik</th><th style="padding:15px; border-bottom:2px solid var(--border);">Sati (P-N)</th><th style="padding:15px; border-bottom:2px solid var(--border);">Ukupno h</th><th style="padding:15px; border-bottom:2px solid var(--border);">€/h</th><th style="padding:15px; border-bottom:2px solid var(--border);">Za Isplatu</th></tr></thead><tbody>`;
+        staff.forEach(s => {
+            let total = 0, hInputs = '';
+            for(let i=0; i<7; i++) {
+                let cur = new Date(startDate); cur.setDate(startDate.getDate() + i);
+                let dK = cur.toISOString().split('T');
+                let hId = `h-${s}-${dK}`; let val = localStorage.getItem(hId) || '';
+                total += parseFloat(val) || 0;
+                hInputs += `<input type="number" step="0.5" id="${hId}" value="${val}" onchange="localStorage.setItem('${hId}', this.value); renderFinance();" style="width:40px; background:#161b22; color:white; border:1px solid var(--border); padding:5px; border-radius:5px; margin:2px;">`;
+            }
+            let rate = localStorage.getItem(`rate-${s}`) || 0;
+            html += `<tr><td style="padding:15px; border-bottom:1px solid var(--border);"><strong>${s}</strong></td><td style="padding:15px; border-bottom:1px solid var(--border);">${hInputs}</td><td style="padding:15px; border-bottom:1px solid var(--border); font-weight:800; color:var(--accent);">${total} h</td><td style="padding:15px; border-bottom:1px solid var(--border);"><input type="number" value="${rate}" onchange="localStorage.setItem('rate-${s}', this.value); renderFinance();" style="width:60px; background:#161b22; color:#10b981; border:1px solid var(--border); padding:5px; border-radius:5px; font-weight:800;"> €</td><td style="padding:15px; border-bottom:1px solid var(--border); font-weight:800; color:#10b981; font-size:1.2rem;">${(total*rate).toFixed(2)} €</td></tr>`;
+        });
+        cont.innerHTML = html + `</tbody></table>`;
+    }
+
+    function renderFuture() {
+        const grid = document.getElementById('futureGrid'); grid.innerHTML = '';
+        futureProjects.forEach((p, pIdx) => {
+            let tasks = p.tasks.map((t, tIdx) => `<div style="display:flex; gap:10px; margin-top:10px; background:rgba(255,255,255,0.02); padding:10px; border-radius:12px;"><input type="checkbox" ${t.done?'checked':''} onchange="futureProjects[${pIdx}].tasks[${tIdx}].done=!futureProjects[${pIdx}].tasks[${tIdx}].done; renderFuture();"><input type="text" value="${t.text}" onchange="futureProjects[${pIdx}].tasks[${tIdx}].text=this.value" style="background:transparent; border:none; color:white; flex:1; outline:none; ${t.done?'text-decoration:line-through; opacity:0.5':''}"></div>`).join('');
+            grid.innerHTML += `<div style="background:var(--card); border:1px solid var(--border); border-radius:24px; padding:25px; border-top:6px solid var(--accent);"><input type="date" value="${p.date||''}" onchange="futureProjects[${pIdx}].date=this.value" style="background:#161b22; color:var(--accent); border:none; padding:5px; border-radius:5px; margin-bottom:10px;"><input type="text" value="${p.title}" onchange="futureProjects[${pIdx}].title=this.value" style="background:transparent; border:none; color:white; font-size:1.4rem; font-weight:800; width:100%; margin-bottom:10px; outline:none;">${tasks}<button onclick="futureProjects[${pIdx}].tasks.push({text:'', done:false}); renderFuture();" style="background:var(--glass); border:1px dashed var(--border); width:100%; padding:10px; border-radius:12px; color:var(--text-dim); cursor:pointer; margin-top:15px;">+ STAVKA</button><div style="margin-top:20px; text-align:right;"><span onclick="futureProjects.splice(${pIdx},1); renderFuture();" style="color:var(--high); cursor:pointer; font-weight:800; font-size:0.7rem;">OBRIŠI PLAN</span></div></div>`;
+        });
+    }
+
+    function addStaff() { const i = document.getElementById('staffInput'); if(i.value) { staff.push(i.value); i.value = ''; render(); } }
+    function removeStaff(idx) { if(confirm('Obrisati radnika?')) { staff.splice(idx,1); render(); } }
+    function addFutureProject() { futureProjects.unshift({title:"Novi Projekt", tasks:[], date:""}); renderFuture(); }
+    function exportPDF() { html2pdf().from(document.getElementById('financeReport')).save(); }
+    function saveData() { 
+        document.querySelectorAll('textarea').forEach(t => localStorage.setItem(t.id, t.value)); 
+        localStorage.setItem('team_staff', JSON.stringify(staff)); 
+        localStorage.setItem('future_projects', JSON.stringify(futureProjects)); 
+        alert('OPG ZDRAVO podaci su spremljeni! 🌿'); 
+    }
+
+    // Inicijalni prikaz
+    showHome();
+</script>
+
+</body>
+</html>
